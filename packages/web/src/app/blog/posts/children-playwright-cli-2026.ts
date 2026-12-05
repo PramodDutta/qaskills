@@ -801,7 +801,7 @@ playwright-cli close-all
 playwright-cli kill-all
 \`\`\`
 
-\`list\` is the first diagnostic. \`close\` ends one named browser. \`delete-data\` removes stored profile data for that name. \`close-all\` intentionally closes every browser controlled by the CLI. \`kill-all\` is the force option for unresponsive browsers.
+\`list\` is the first diagnostic. Use \`close\` for a named browser launched by the CLI, and \`detach\` for a browser owned by another process or provider. \`delete-data\` removes stored profile data for that name. \`close-all\` intentionally closes every browser controlled by the CLI. \`kill-all\` is the force option for unresponsive browsers.
 
 In parallel work, default to targeted cleanup. An agent assigned \`buyer-checkout\` should close \`buyer-checkout\`, not call \`close-all\`. Reserve \`kill-all\` for an operator who has confirmed that disrupting every active session is acceptable. Global cleanup can destroy another agent's unsaved evidence or interrupt a paused test being debugged.
 
@@ -851,6 +851,18 @@ Multiple clients can connect to a bound browser. That capability is collaboratio
 ## Secure CDP, Extension, and Remote Attachment
 
 A CDP endpoint grants powerful browser control. Do not expose a remote-debugging port to an untrusted network. The official remote example uses an SSH tunnel before attaching to \`http://localhost:9222\`; keep the remote endpoint bound and protected according to your infrastructure policy.
+
+A managed browser may already supply a complete browser-level \`wss://\` CDP URL. For example, [Cloudbrowser's CDP connection guide](https://cloudbrowser.tv/docs/connections) describes how to obtain an authenticated endpoint for a running Chrome browser. Pass the provider's full URL to \`--cdp\`, preserving the scheme, path, and authentication query parameters. Use \`--endpoint\` only for a Playwright-protocol server. No separate local debugging port is needed in the managed CDP case.
+
+With \`BROWSER_CDP_URL\` supplied from your approved secret store and shell tracing disabled, inspect the browser through a named CLI session:
+
+\`\`\`bash
+playwright-cli attach --cdp="$BROWSER_CDP_URL" -s=hosted
+playwright-cli -s=hosted tab-list
+playwright-cli -s=hosted detach
+\`\`\`
+
+Tested with \`@playwright/cli\` 0.1.25 and a disposable hosted Chrome 158 browser. The CLI listed a pre-existing synthetic tab. After detach, the runtime was still running; a fresh Playwright connection found the same tab and its unchanged draft. The provider still owns pause, resume, and termination, so check its lifecycle rules before assuming that an idle or disconnected browser will remain available.
 
 Channel attachment requires remote debugging to be enabled in the target Chrome or Edge through \`chrome://inspect/#remote-debugging\`. If that setting is off, retrying the same attach command will not fix it. Extension attachment requires the Playwright Extension in the target profile. A Playwright server endpoint must be reachable and compatible.
 
