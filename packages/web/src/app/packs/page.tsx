@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Skill Packs',
   description:
-    'Curated bundles of QA testing skills for AI agents. Install an entire Playwright, API, or performance testing toolkit with one command.',
+    'Curated bundles of QA testing skills for AI agents. Choose individual Playwright, API, or performance testing skills to install.',
 };
 
 const fallbackPacks = [
@@ -175,7 +175,7 @@ export default async function PacksPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Skill Packs</h1>
         <p className="mt-2 text-muted-foreground">
-          Curated collections of QA skills. Install an entire testing toolkit with one command.
+          Curated collections of QA skills. Expand a skill to copy its install command.
         </p>
       </div>
 
