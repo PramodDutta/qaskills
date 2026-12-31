@@ -5,7 +5,6 @@ import { Package, Download } from 'lucide-react';
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
   CardDescription,
@@ -34,7 +33,7 @@ function PackCard({ pack }: { pack: Pack }) {
   return (
     <Card
       key={pack.slug}
-      className="flex flex-col"
+      className="flex min-w-0 flex-col"
       onClick={() => {
         trackPackAction('view', pack.slug);
       }}
@@ -61,18 +60,16 @@ function PackCard({ pack }: { pack: Pack }) {
           <p className="text-xs font-medium text-muted-foreground uppercase">
             {pack.skillCount} Skills Included
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {pack.skills.map((s) => (
-              <Badge key={s} variant="outline" className="text-xs">
-                {s}
-              </Badge>
-            ))}
-          </div>
+          {pack.skills.map((slug) => (
+            <details key={slug} className="min-w-0 rounded-md border px-3 py-2">
+              <summary className="cursor-pointer break-all text-sm font-medium">{slug}</summary>
+              <div className="mt-2">
+                <InstallButton skillSlug={slug} />
+              </div>
+            </details>
+          ))}
         </div>
       </CardContent>
-      <CardFooter className="flex-col gap-3">
-        <InstallButton skillSlug={pack.slug} />
-      </CardFooter>
     </Card>
   );
 }
